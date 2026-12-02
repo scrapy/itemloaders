@@ -2,11 +2,8 @@ project = "itemloaders"
 project_copyright = "Zyte Group Ltd"
 
 extensions = [
-    "sphinx.ext.coverage",
     "sphinx_scrapy",
 ]
-
-exclude_patterns = ["build"]
 
 pygments_style = "sphinx"
 
