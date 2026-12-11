@@ -265,7 +265,9 @@ class ItemLoader:
     def _add_value(self, field_name: str, value: Any) -> None:
         value = arg_to_iter(value)
         processed_value = self._process_input_value(field_name, value)
-        if processed_value:
+        # An input processor that returns a single value, e.g. TakeFirst(),
+        # may return 0 or False, which are values, not empty results.
+        if processed_value or processed_value == 0:
             self._values.setdefault(field_name, [])
             self._values[field_name] += arg_to_iter(processed_value)
 

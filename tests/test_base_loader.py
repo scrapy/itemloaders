@@ -125,6 +125,24 @@ class TestItemLoaderBasic:
         il.add_value("name", 0)
         assert il.get_collected_values("name") == [0]
 
+    @pytest.mark.parametrize("value", [0, 0.0, False])
+    def test_add_zero_returned_by_input_processor(self, value):
+        class ZeroItemLoader(ItemLoader):
+            default_input_processor = TakeFirst()
+
+        il = ZeroItemLoader()
+        il.add_value("name", [value])
+        assert il.get_collected_values("name") == [value]
+
+    @pytest.mark.parametrize("value", [None, "", [], ()])
+    def test_add_empty_returned_by_input_processor(self, value):
+        class EmptyItemLoader(ItemLoader):
+            default_input_processor = Compose(lambda values: value)
+
+        il = EmptyItemLoader()
+        il.add_value("name", ["x"])
+        assert il.get_collected_values("name") == []
+
     def test_add_none(self):
         il = ItemLoader()
         il.add_value("name", None)
