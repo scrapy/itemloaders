@@ -335,6 +335,11 @@ class ItemLoader:
         """
         Return the collected values parsed using the output processor, for the
         given field. This method doesn't populate or modify the item at all.
+
+        If no values have been collected for the field, the output processor
+        receives an empty list. For example, :class:`~itemloaders.processors.TakeFirst`
+        returns ``None`` in this case. A custom processor that indexes the first
+        value must handle the empty list as well.
         """
         proc = self.get_output_processor(field_name)
         proc = wrap_loader_context(proc, self.context)
