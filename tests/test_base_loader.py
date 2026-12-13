@@ -125,6 +125,22 @@ class TestItemLoaderBasic:
         il.add_value("name", 0)
         assert il.get_collected_values("name") == [0]
 
+    def test_add_falsy_value_from_processor(self):
+        # Refs #73: a falsy result of the input processor (e.g. TakeFirst
+        # returning 0) is a real value, only None means "no value".
+        class FalsyLoader(ItemLoader):
+            default_input_processor = TakeFirst()
+            default_output_processor = TakeFirst()
+
+        il = FalsyLoader()
+        il.add_value("name", [0])
+        assert il.get_collected_values("name") == [0]
+        assert il.load_item() == {"name": 0}
+
+        il = FalsyLoader()
+        il.add_value("name", [False])
+        assert il.get_collected_values("name") == [False]
+
     def test_add_none(self):
         il = ItemLoader()
         il.add_value("name", None)
