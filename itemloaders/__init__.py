@@ -133,8 +133,10 @@ class ItemLoader:
         )
         context.update(selector=selector)
         # An item built here has no data, only the field defaults of its class,
-        # which must not be mistaken for loaded values.
-        has_initial_values = item is not None
+        # which must not be mistaken for loaded values. A nested loader shares
+        # its parent's collected values, which already include the initial
+        # values of the item, so it must not add them again.
+        has_initial_values = item is not None and parent is None
         if item is None:
             item = self.default_item_class()
         self._local_item = item

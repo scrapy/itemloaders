@@ -166,3 +166,20 @@ def test_nested_scrapy_response_context(method: str, expression: str) -> None:
     nested.add_css(method, "a::attr(href)")
     assert nested.context["response"] is response
     assert loader.load_item()[method] == ["https://example.com/target"]
+
+
+class TestNestedLoaderWithInitialItem:
+    selector = Selector(text="<html><body><div><span>x</span></div></body></html>")
+
+    def test_nested_loaders_do_not_duplicate_initial_values(self):
+        loader = ItemLoader(item={"name": "initial"}, selector=self.selector)
+        loader.nested_css("div")
+        loader.nested_xpath("//div")
+        assert loader.get_collected_values("name") == ["initial"]
+        assert loader.load_item() == {"name": ["initial"]}
+
+    def test_nested_loader_still_appends_new_values(self):
+        loader = ItemLoader(item={"name": ["initial"]}, selector=self.selector)
+        nested = loader.nested_css("div")
+        nested.add_css("name", "span::text")
+        assert loader.get_collected_values("name") == ["initial", "x"]
